@@ -1,0 +1,2 @@
+dataset,model,experiment,training_size,actual_samples,num_seeds,mean_accuracy,std_accuracy
+subj,BiLSTM,baseline,500,500,5,0.8728000044822692,0.005844659160564505

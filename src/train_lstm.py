@@ -21,13 +21,28 @@ DATASET_DIR = ROOT / "dataset" / "processed"
 RESULTS_DIR = ROOT / "results" / "bilstm"
 
 SEEDS = [10, 11, 12, 13, 14]
+TRAINING_SIZES = [500, 2000, 5000, None]
 
 BATCH_SIZE = 1024
 MAX_EPOCHS = 100000
 VALIDATION_SPLIT = 0.1
 
 
-def train_baseline(dataset, glove_path):
+def get_subset_indices(total_rows, train_size, seed):
+    indices = np.random.default_rng(seed).permutation(
+        total_rows
+    )
+
+    if train_size is not None:
+        indices = indices[:train_size]
+
+    return indices
+
+
+def train_baseline(dataset, glove_path, train_size=None):
+    if train_size not in TRAINING_SIZES:
+        raise ValueError("Invalid training size")
+
     config = DATASET_CONFIG[dataset]
 
     train_rows = read_dataset(
@@ -38,6 +53,16 @@ def train_baseline(dataset, glove_path):
         DATASET_DIR / "test" / dataset / "test.txt"
     )
 
+    size_name = (
+        "full" if train_size is None else str(train_size)
+    )
+
+    actual_size = (
+        len(train_rows)
+        if train_size is None
+        else min(train_size, len(train_rows))
+    )
+
     vocabulary = build_vocabulary(train_rows + test_rows)
 
     word_vectors = load_glove(
@@ -45,15 +70,15 @@ def train_baseline(dataset, glove_path):
         glove_path,
     )
 
-    x_train, y_train = encode_dataset(
-        train_rows, word_vectors, dataset
-    )
-
     x_test, y_test = encode_dataset(
         test_rows, word_vectors, dataset
     )
 
     output_dir = RESULTS_DIR / dataset / "baseline"
+
+    if train_size is not None:
+        output_dir = output_dir / size_name
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     results = []
@@ -62,12 +87,33 @@ def train_baseline(dataset, glove_path):
         tf.keras.backend.clear_session()
         tf.keras.utils.set_random_seed(seed)
 
-        print(f"\nDataset: {dataset.upper()}")
-        print(f"Seed: {seed}")
-
-        indices = np.random.default_rng(seed).permutation(
-            len(x_train)
+        indices = get_subset_indices(
+            len(train_rows),
+            train_size,
+            seed,
         )
+
+        selected_rows = [
+            train_rows[i] for i in indices
+        ]
+
+        x_train, y_train = encode_dataset(
+            selected_rows,
+            word_vectors,
+            dataset,
+        )
+
+        pd.DataFrame({
+            "row_index": indices
+        }).to_csv(
+            output_dir / f"subset_seed_{seed}.csv",
+            index=False,
+        )
+
+        print(f"\nDataset: {dataset.upper()}")
+        print(f"Training size: {size_name}")
+        print(f"Actual samples: {actual_size}")
+        print(f"Seed: {seed}")
 
         model = build_lstm(
             input_size=config["input_size"],
@@ -77,8 +123,8 @@ def train_baseline(dataset, glove_path):
         start = time.perf_counter()
 
         history = model.fit(
-            x_train[indices],
-            y_train[indices],
+            x_train,
+            y_train,
             epochs=MAX_EPOCHS,
             batch_size=BATCH_SIZE,
             validation_split=VALIDATION_SPLIT,
@@ -108,6 +154,8 @@ def train_baseline(dataset, glove_path):
             "dataset": dataset,
             "model": "BiLSTM",
             "experiment": "baseline",
+            "training_size": size_name,
+            "actual_samples": actual_size,
             "seed": seed,
             "accuracy": accuracy,
             "loss": loss,
@@ -122,7 +170,7 @@ def train_baseline(dataset, glove_path):
 
         print(f"Test accuracy: {accuracy * 100:.2f}%")
 
-        del model
+        del model, x_train, y_train
 
     results_df = pd.DataFrame(results)
 
@@ -130,6 +178,8 @@ def train_baseline(dataset, glove_path):
         "dataset": dataset,
         "model": "BiLSTM",
         "experiment": "baseline",
+        "training_size": size_name,
+        "actual_samples": actual_size,
         "num_seeds": len(SEEDS),
         "mean_accuracy": results_df["accuracy"].mean(),
         "std_accuracy": results_df["accuracy"].std(ddof=0),

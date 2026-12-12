@@ -1,0 +1,2 @@
+dataset,model,experiment,num_seeds,mean_accuracy,std_accuracy
+subj,BiLSTM,baseline,5,0.9153999924659729,0.001854724244206123

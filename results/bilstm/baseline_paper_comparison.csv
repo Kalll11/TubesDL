@@ -1,0 +1,2 @@
+model,experiment,training_size,paper_accuracy_percent,our_accuracy_percent,minimum_target_percent,achievement_percent,gap_percentage_points,target_achieved
+BiLSTM,baseline,full,87.4,87.2008159160614,83.03,99.77210059045927,-0.19918408393860432,True

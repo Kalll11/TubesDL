@@ -1,0 +1,2 @@
+dataset,model,experiment,training_size,actual_samples,num_seeds,mean_accuracy,std_accuracy
+sst2,CNN,baseline,5000,5000,5,0.8314113140106201,0.006543856683215308

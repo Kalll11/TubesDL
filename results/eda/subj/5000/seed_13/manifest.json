@@ -1,0 +1,18 @@
+{
+  "dataset": "subj",
+  "requested_training_size": "5000",
+  "actual_selected_samples": 5000,
+  "selected_train_rows_before_validation_split": 5000,
+  "original_training_rows_after_validation_split": 4500,
+  "validation_rows_original": 500,
+  "augmented_training_rows_written": 22500,
+  "synthetic_rows_written": 18000,
+  "alpha": 0.1,
+  "n_aug_per_source_requested": 4,
+  "seed": 13,
+  "validation_split": 0.1,
+  "sampling": "np.random.default_rng(seed).permutation(n)[:train_size]",
+  "validation_policy": "last 10% of selected rows; not augmented",
+  "test_policy": "test set is not augmented",
+  "elapsed_seconds": 4.42
+}

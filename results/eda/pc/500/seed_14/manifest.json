@@ -1,0 +1,18 @@
+{
+  "dataset": "pc",
+  "requested_training_size": "500",
+  "actual_selected_samples": 500,
+  "selected_train_rows_before_validation_split": 500,
+  "original_training_rows_after_validation_split": 450,
+  "validation_rows_original": 50,
+  "augmented_training_rows_written": 7650,
+  "synthetic_rows_written": 7200,
+  "alpha": 0.05,
+  "n_aug_per_source_requested": 16,
+  "seed": 14,
+  "validation_split": 0.1,
+  "sampling": "np.random.default_rng(seed).permutation(n)[:train_size]",
+  "validation_policy": "last 10% of selected rows; not augmented",
+  "test_policy": "test set is not augmented",
+  "elapsed_seconds": 0.62
+}

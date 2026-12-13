@@ -1,0 +1,2 @@
+dataset,model,experiment,training_size,actual_samples,num_seeds,mean_accuracy,std_accuracy
+subj,BiLSTM,eda,full,9000,5,0.925599992275238,0.00535163452636321

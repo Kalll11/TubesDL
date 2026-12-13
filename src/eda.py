@@ -158,3 +158,9 @@ def eda(sentence, alpha_sr=0.1, alpha_ri=0.1, alpha_rs=0.1, p_rd=0.1, num_aug=9)
 
     augmented_sentences = [get_only_chars(text) for text in augmented_sentences]
     augmented_sentences = [text for text in augmented_sentences if text]
+    random.shuffle(augmented_sentences)
+    augmented_sentences = augmented_sentences[:num_aug]
+
+    # Kalimat asli ikut dikembalikan; notebook mengambil hasil sintetisnya.
+    augmented_sentences.append(cleaned_sentence)
+    return augmented_sentences

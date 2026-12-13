@@ -90,7 +90,7 @@ def make_batches(rows, word_vectors, dataset, seed, shuffle=False):
     )
 
 
-def train_eda(dataset, glove_path, train_size=None, seeds=None):
+def train_eda(dataset, glove_path, train_size=None, seeds=None, learning_rate=0.001):
     if train_size not in TRAINING_SIZES:
         raise ValueError("Invalid training size")
 
@@ -108,8 +108,13 @@ def train_eda(dataset, glove_path, train_size=None, seeds=None):
 
     eda_dir = EDA_DIR / dataset / size_name
 
+    experiment_name = (
+        "eda" if learning_rate == 0.001
+        else f"eda_lr_{learning_rate}"
+    )
+
     output_dir = (
-        RESULTS_DIR / dataset / "eda" / size_name
+        RESULTS_DIR / dataset / experiment_name / size_name
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -209,6 +214,7 @@ def train_eda(dataset, glove_path, train_size=None, seeds=None):
         model = build_lstm(
             input_size=config["input_size"],
             num_classes=config["num_classes"],
+            learning_rate=learning_rate,
         )
 
         start = time.perf_counter()
@@ -218,6 +224,7 @@ def train_eda(dataset, glove_path, train_size=None, seeds=None):
             validation_data=val_batches,
             epochs=MAX_EPOCHS,
             callbacks=get_callbacks(),
+            shuffle=False,
             verbose=1,
         )
 
@@ -241,7 +248,8 @@ def train_eda(dataset, glove_path, train_size=None, seeds=None):
         results.append({
             "dataset": dataset,
             "model": "BiLSTM",
-            "experiment": "eda",
+            "experiment": experiment_name,
+            "learning_rate": learning_rate,
             "training_size": size_name,
             "actual_samples": len(indices),
             "augmented_samples": len(train_rows),
@@ -273,7 +281,8 @@ def train_eda(dataset, glove_path, train_size=None, seeds=None):
     summary = {
         "dataset": dataset,
         "model": "BiLSTM",
-        "experiment": "eda",
+        "experiment": experiment_name,
+        "learning_rate": learning_rate,
         "training_size": size_name,
         "actual_samples": manifest["actual_selected_samples"]
         if seeds and any(s not in completed for s in seeds)

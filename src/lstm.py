@@ -4,7 +4,7 @@ from tensorflow.keras import layers, models
 from src.embedding import EMBEDDING_DIM
 
 
-def build_lstm(input_size, num_classes):
+def build_lstm(input_size, num_classes, learning_rate=0.001):
     model = models.Sequential([
         layers.Input(
             shape=(input_size, EMBEDDING_DIM)
@@ -32,7 +32,9 @@ def build_lstm(input_size, num_classes):
     ], name="BiLSTM_EDA")
 
     model.compile(
-        optimizer="adam",
+        optimizer=tf.keras.optimizers.Adam(
+            learning_rate=learning_rate
+        ),
         loss="categorical_crossentropy",
         metrics=["accuracy"],
     )

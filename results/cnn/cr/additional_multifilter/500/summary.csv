@@ -1,0 +1,2 @@
+dataset,model,experiment,training_size,actual_samples,alpha,num_aug,num_seeds,mean_accuracy,std_accuracy
+cr,CNN,additional_multifilter,500,500,0.05,16,5,0.785809326171875,0.010456617267945233

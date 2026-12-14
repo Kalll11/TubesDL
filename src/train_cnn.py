@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import tensorflow as tf
 
-from src.cnn import build_cnn, get_callbacks
+from src.cnn import build_cnn, build_multifilter_cnn, get_callbacks
 from src.embedding import (
     DATASET_CONFIG,
     GLOVE_PATH,
@@ -229,8 +229,14 @@ def train_baseline(dataset, glove_path=GLOVE_PATH, train_size=None):
     return summary
 
 
-def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
-    """Train CNN using pre-generated EDA splits in results/eda/ across 5 seeds."""
+def _train_on_eda_splits(
+    dataset,
+    glove_path=GLOVE_PATH,
+    train_size=None,
+    experiment_name="eda",
+    model_builder=build_cnn,
+):
+    """Train a CNN model using pre-generated EDA splits in results/eda/ across 5 seeds."""
     if train_size not in TRAINING_SIZES:
         raise ValueError("Invalid training size")
 
@@ -260,7 +266,7 @@ def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
     word_vectors = load_glove(vocabulary, glove_path)
     x_test, y_test = encode_dataset(test_rows, word_vectors, dataset)
 
-    output_dir = RESULTS_DIR / dataset / "eda"
+    output_dir = RESULTS_DIR / dataset / experiment_name
     if train_size is not None:
         output_dir = output_dir / size_name
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -289,12 +295,12 @@ def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
             seed=seed,
         )
 
-        print(f"\nDataset: {dataset.upper()} (+EDA)")
+        print(f"\nDataset: {dataset.upper()} ({experiment_name})")
         print(f"Training size: {size_name} (alpha={alpha}, num_aug={num_aug})")
         print(f"Original samples: {actual_size} | Augmented train: {len(aug_tr_rows)} | Val: {len(val_rows)}")
         print(f"Seed: {seed}")
 
-        model = build_cnn(
+        model = model_builder(
             input_size=config["input_size"],
             num_classes=config["num_classes"],
         )
@@ -322,7 +328,7 @@ def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
         results.append({
             "dataset": dataset,
             "model": "CNN",
-            "experiment": "eda",
+            "experiment": experiment_name,
             "training_size": size_name,
             "actual_samples": actual_size,
             "augmented_train_samples": len(aug_tr_rows),
@@ -348,7 +354,7 @@ def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
     summary = {
         "dataset": dataset,
         "model": "CNN",
-        "experiment": "eda",
+        "experiment": experiment_name,
         "training_size": size_name,
         "actual_samples": actual_size,
         "alpha": alpha,
@@ -363,6 +369,28 @@ def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
         index=False,
     )
 
-    print(f"\nMean accuracy (+EDA): {summary['mean_accuracy'] * 100:.2f}%")
+    print(f"\nMean accuracy ({experiment_name}): {summary['mean_accuracy'] * 100:.2f}%")
 
     return summary
+
+
+def train_eda(dataset, glove_path=GLOVE_PATH, train_size=None):
+    """Train standard single-filter CNN with EDA augmentation across 5 seeds."""
+    return _train_on_eda_splits(
+        dataset=dataset,
+        glove_path=glove_path,
+        train_size=train_size,
+        experiment_name="eda",
+        model_builder=build_cnn,
+    )
+
+
+def train_additional_multifilter_eda(dataset, glove_path=GLOVE_PATH, train_size=500):
+    """Run additional experiment: multi-filter CNN (k=3,4,5 + dropout 0.5) on EDA splits."""
+    return _train_on_eda_splits(
+        dataset=dataset,
+        glove_path=glove_path,
+        train_size=train_size,
+        experiment_name="additional_multifilter",
+        model_builder=build_multifilter_cnn,
+    )

@@ -1,0 +1,2 @@
+dataset,model,experiment,learning_rate,training_size,actual_samples,num_seeds,mean_accuracy,std_accuracy
+trec,BiLSTM,eda_lr_0.0005,0.0005,500,500,5,0.6883999943733216,0.02645449506786878

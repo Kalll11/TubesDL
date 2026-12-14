@@ -1,0 +1,2 @@
+dataset,model,experiment,training_size,actual_samples,alpha,num_aug,num_seeds,mean_accuracy,std_accuracy
+sst2,CNN,eda,2000,2000,0.05,8,5,0.8177924394607544,0.0066571714343586835

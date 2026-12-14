@@ -4,3 +4,10 @@ pandas
 nltk
 scikit-learn
 matplotlib
+tensorflow
+numpy
+pandas
+nltk
+scikit-learn
+matplotlib
+huggingface_hub

@@ -125,3 +125,6 @@ Perubahan learning rate belum meningkatkan rata-rata akurasi. Eksperimen awal me
 Hasil training, evaluasi, dan visualisasi tersedia pada folder `results/`.
 
 Pemetaan metode paper terhadap implementasi kode dapat dilihat pada [PAPER_TO_CODE.md](PAPER_TO_CODE.md).
+
+## Link Youtube
+https://youtu.be/-d66uF50rFc?is=sf227NT4LqZdTsvv
